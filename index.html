@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkShort - URL Shortener</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b1020;
+  color: white;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  color: #60a5fa;
+}
+
+.container {
+  max-width: 600px;
+  margin: 60px auto;
+  padding: 25px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 36px;
+}
+
+p {
+  color: #aab4ce;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #172033;
+  color: white;
+  margin: 15px 0;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+#result {
+  margin-top: 25px;
+  background: #172033;
+  padding: 20px;
+  border-radius: 10px;
+  word-break: break-all;
+}
+
+#copy {
+  margin-top: 15px;
+}
+
+.adbox {
+  margin-top: 30px;
+  padding: 20px;
+  border: 1px dashed #475569;
+  border-radius: 10px;
+  color: #94a3b8;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>LinkShort</header>
+
+<div class="container">
+
+<h1>Shorten Your Links</h1>
+
+<p>Make long URLs short and easy to share.</p>
+
+<input id="url" type="url"
+placeholder="Paste your long URL here">
+
+<button onclick="shorten()">Shorten URL</button>
+
+<div id="result" style="display:none">
+  <p>Your Short Link</p>
+  <div id="short"></div>
+  <button id="copy" onclick="copyLink()">Copy Link</button>
+</div>
+
+<div class="adbox">
+  Advertisement
+
+  <!-- এখানে নিজের অনুমোদিত Adsterra Ad Code বসাবে -->
+</div>
+
+</div>
+
+<footer>
+LinkShort © 2026 | Free URL Shortener
+</footer>
+
+<script>
+
+function shorten() {
+
+  const input = document.getElementById("url").value.trim();
+
+  try {
+    const parsed = new URL(input);
+
+    if (parsed.protocol !== "https:" &&
+        parsed.protocol !== "http:") {
+      alert("Only HTTP or HTTPS links allowed");
+      return;
+    }
+  } catch {
+    alert("Please enter a valid URL");
+    return;
+  }
+
+  const code = Math.random().toString(36).substring(2, 8);
+
+  const links = JSON.parse(
+    localStorage.getItem("links") || "{}"
+  );
+
+  links[code] = input;
+
+  localStorage.setItem("links", JSON.stringify(links));
+
+  const shortUrl = location.href.split("#")[0] + "#r=" + code;
+
+  document.getElementById("short").innerText = shortUrl;
+
+  document.getElementById("result").style.display = "block";
+
+}
+
+function copyLink() {
+
+  const text = document.getElementById("short").innerText;
+
+  navigator.clipboard.writeText(text)
+  .then(() => alert("Link Copied!"))
+  .catch(() => alert("Copy failed"));
+
+}
+
+function redirect() {
+
+  const hash = location.hash;
+
+  if (hash.startsWith("#r=")) {
+
+    const code = hash.substring(3);
+
+    const links = JSON.parse(
+      localStorage.getItem("links") || "{}"
+    );
+
+    if (links[code]) {
+
+      location.replace(links[code]);
+
+    } else {
+
+      document.body.innerHTML =
+        "<h2 style='text-align:center;margin-top:100px'>" +
+        "Link not found on this device</h2>";
+
+    }
+
+  }
+
+}
+
+redirect();
+
+</script>
+
+</body>
+</html>
